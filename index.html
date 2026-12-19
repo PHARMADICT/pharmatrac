@@ -1,509 +1,497 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VYSA23-10 · Master Data Dashboard</title>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        body {
-            background: #f4f7fc;
-            padding: 32px 24px;
-            color: #1e293b;
-        }
-
-        .container {
-            max-width: 1440px;
-            margin: 0 auto;
-        }
-
-        /* Header */
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 32px;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .header-left h1 {
-            font-size: 1.9rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: #0f172a;
-        }
-
-        .header-left h1 i {
-            color: #3b82f6;
-            margin-right: 10px;
-        }
-
-        .header-left .subtitle {
-            font-size: 0.95rem;
-            color: #64748b;
-            margin-top: 4px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .badge {
-            background: #e2e8f0;
-            color: #1e293b;
-            padding: 4px 12px;
-            border-radius: 30px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-        }
-
-        .badge.blue {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .badge.green {
-            background: #d1fae5;
-            color: #047857;
-        }
-
-        .badge.amber {
-            background: #fef3c7;
-            color: #b45309;
-        }
-
-        /* Stats Cards */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 16px;
-            margin-bottom: 32px;
-        }
-
-        .stat-card {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 18px 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            border: 1px solid #e9edf4;
-            transition: 0.2s;
-        }
-
-        .stat-card:hover {
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #64748b;
-            font-weight: 600;
-        }
-
-        .stat-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #0f172a;
-            margin-top: 6px;
-            line-height: 1.2;
-        }
-
-        .stat-value small {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #94a3b8;
-            margin-left: 4px;
-        }
-
-        /* Section headers */
-        .section-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin: 32px 0 16px 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #0f172a;
-        }
-
-        .section-title i {
-            color: #3b82f6;
-            font-size: 1.1rem;
-        }
-
-        .section-title .count {
-            font-size: 0.8rem;
-            background: #e2e8f0;
-            padding: 2px 10px;
-            border-radius: 30px;
-            font-weight: 600;
-            color: #475569;
-            margin-left: 6px;
-        }
-
-        /* Table wrapper */
-        .table-wrapper {
-            background: #ffffff;
-            border-radius: 18px;
-            border: 1px solid #e9edf4;
-            overflow-x: auto;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-            margin-bottom: 8px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.86rem;
-            min-width: 700px;
-        }
-
-        thead {
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        thead th {
-            text-align: left;
-            padding: 14px 16px;
-            font-weight: 600;
-            color: #475569;
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            white-space: nowrap;
-        }
-
-        tbody td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: middle;
-            color: #1e293b;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .text-mono {
-            font-family: 'SF Mono', 'Fira Code', monospace;
-            font-size: 0.78rem;
-            letter-spacing: 0.01em;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .flag-ok {
-            color: #059669;
-            font-weight: 600;
-        }
-
-        .flag-review {
-            color: #d97706;
-            font-weight: 600;
-        }
-
-        .flag-corrected {
-            color: #2563eb;
-            font-weight: 600;
-        }
-
-        .promo-tag {
-            display: inline-block;
-            background: #eef2ff;
-            color: #4f46e5;
-            padding: 2px 10px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            white-space: nowrap;
-        }
-
-        .promo-tag.empty {
-            background: transparent;
-            color: #94a3b8;
-            font-weight: 400;
-        }
-
-        .dq-id {
-            font-weight: 600;
-            color: #0f172a;
-            font-family: monospace;
-        }
-
-        .pill-sm {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 30px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            background: #f1f5f9;
-            color: #334155;
-        }
-
-        .footer-note {
-            margin-top: 36px;
-            font-size: 0.78rem;
-            color: #94a3b8;
-            text-align: center;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 24px;
-        }
-
-        .footer-note i {
-            margin-right: 4px;
-        }
-
-        .two-col-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
-        }
-
-        @media (max-width: 900px) {
-            .two-col-grid {
-                grid-template-columns: 1fr;
-            }
-            body {
-                padding: 16px;
-            }
-            .header-left h1 {
-                font-size: 1.4rem;
-            }
-            .stat-value {
-                font-size: 1.4rem;
-            }
-        }
-
-        .scroll-hint {
-            font-size: 0.7rem;
-            color: #94a3b8;
-            margin-top: 6px;
-            text-align: right;
-            padding-right: 8px;
-        }
-
-        .scroll-hint i {
-            margin-right: 4px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Incentive Ledger</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ledger">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#16202a;--mute:#5f6d7a;--line:#dde3e8;--pri:#0f766e;--pri-ink:#fff;--warn:#b45309;--bad:#b91c1c;--amber:#fbbf24;--r:12px;--ok:#0f766e}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1418;--card:#18212a;--ink:#e8eef2;--mute:#9aa9b6;--line:#2a3641;--pri:#2dd4bf;--pri-ink:#04201c;--warn:#fbbf24;--bad:#f87171}}
+html[data-theme=dark]{--bg:#0e1418;--card:#18212a;--ink:#e8eef2;--mute:#9aa9b6;--line:#2a3641;--pri:#2dd4bf;--pri-ink:#04201c;--warn:#fbbf24;--bad:#f87171}
+html[data-theme=light]{--bg:#f3f5f7;--card:#fff;--ink:#16202a;--mute:#5f6d7a;--line:#dde3e8;--pri:#0f766e;--pri-ink:#fff;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+header{background:var(--pri);color:var(--pri-ink);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:1.05rem;margin:0;flex:1}
+#off{display:none;background:var(--amber);color:#3b2a00;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px}
+#themeBtn{background:rgba(255,255,255,.15);border:0;color:inherit;border-radius:8px;min-height:36px;min-width:36px;font-size:1rem;cursor:pointer}
+main{flex:1;overflow-y:auto;padding:10px 10px 90px;width:100%;max-width:980px;margin:0 auto}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mute);padding:12px 2px;font:inherit;font-weight:600;font-size:.78rem;cursor:pointer;min-height:48px}
+nav button[aria-current=page]{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer;min-height:36px}
+button.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:600}
+button.sm{padding:4px 8px;min-height:30px;font-size:.78rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.row{display:flex;gap:6px;align-items:center}.row>*{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border-radius:99px;padding:5px 12px;min-height:32px;font-size:.82rem;white-space:nowrap}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:700}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:4px 5px;min-height:62px;border-radius:8px;line-height:1.15;overflow:hidden}
+.tile i{font-style:normal;font-weight:800;font-size:.62rem;color:var(--pri)}
+.tile span{font-size:.64rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.tile b{font-size:.72rem}
+.tile.hit{background:var(--amber);color:#3b2a00;transform:scale(.96)}
+.bar2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.bar2 label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:.82rem}
+.bar2 input{width:70px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.8rem}
+th{background:var(--pri);color:var(--pri-ink);text-align:left;padding:6px;font-size:.74rem;position:sticky;top:0}
+td{padding:2px 4px;border-bottom:1px solid var(--line)}
+td input{width:100%;border:0;background:transparent;padding:6px 4px;min-height:32px}
+.q{display:flex;align-items:center;gap:2px;min-width:118px}.q input{width:54px;text-align:center}.q button{width:28px;padding:0;min-height:28px}
+.gh td{background:color-mix(in srgb,var(--pri) 14%,var(--card));padding:6px}
+.gb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gb label{display:flex;gap:4px;align-items:center;font-weight:700}.gb input{border:1px solid var(--line);background:var(--card);min-width:140px}
+.st td,.gt td{font-weight:700;padding:7px 6px;background:var(--bg)}.gt td{background:var(--pri);color:var(--pri-ink)}
+.num{text-align:right;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.card h2{font-size:.95rem;margin:0 0 8px}
+.card label{display:block;font-size:.82rem;color:var(--mute);margin-bottom:8px}.card label input{display:block;width:100%;margin-top:3px;color:var(--ink)}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.boxes div{background:var(--bg);border-radius:9px;padding:8px}.boxes small{display:block;color:var(--mute);font-size:.65rem}.boxes b{font-size:1rem}
+.boxes4{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.boxes4 div{background:var(--bg);border-radius:9px;padding:8px}.boxes4 small{display:block;color:var(--mute);font-size:.65rem}.boxes4 b{font-size:1rem}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item small{display:block;color:var(--mute)}
+.badge{font-size:.68rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--bg)}.ok{color:var(--ok)}.pend{color:var(--warn)}
+.empty{text-align:center;color:var(--mute);padding:22px}
+dialog{border:0;border-radius:var(--r);padding:16px;width:min(92vw,420px);background:var(--card);color:var(--ink);max-height:85vh;overflow-y:auto}dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 10px;font-size:1rem}
+dialog label{display:block;margin-bottom:8px;font-size:.82rem;color:var(--mute)}dialog input,dialog textarea,dialog select{display:block;width:100%;margin-top:3px;color:var(--ink)}
+#rb{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:var(--r);padding:10px;display:none;gap:8px;flex-direction:column;z-index:6;max-width:640px;margin:0 auto}
+#rb.on{display:flex}#rb .row{flex-wrap:wrap}#rb button{flex:1 1 auto;color:var(--ink)}
+#banner{display:none;position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px;border-radius:var(--r);align-items:center;gap:8px;z-index:5}#banner span{flex:1;font-size:.85rem}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:99px;font-size:.82rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;display:flex;gap:10px;align-items:center}#toast.on{opacity:1}#toast button{background:transparent;border:0;color:var(--amber);font-weight:700;padding:0 4px;min-height:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:640px){.grid4{grid-template-columns:repeat(6,1fr)}.boxes4{grid-template-columns:repeat(4,1fr)}}
+</style>
 </head>
 <body>
-    <div class="container">
+<header><h1 id="title">Dashboard</h1><span id="off" role="status">Offline</span><button id="themeBtn" aria-label="Toggle theme" title="Toggle theme">🌓</button></header>
+<main id="main" aria-live="polite"></main>
+<nav aria-label="Main">
+  <button data-act="nav" data-id="dash">DASH</button>
+  <button data-act="nav" data-id="entries">ENTRIES</button>
+  <button data-act="nav" data-id="ledger">LEDGER</button>
+  <button data-act="nav" data-id="history">HISTORY</button>
+</nav>
+<div id="rb" role="alert"></div>
+<div id="banner" role="region" aria-label="Install app"><span>Install Incentive Ledger for offline use.</span><button class="pri sm" data-act="install">Install</button><button class="sm" data-act="dismiss" aria-label="Dismiss">✕</button></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg" aria-modal="true"></dialog>
+<dialog id="ios"><h2>Install on iPhone / iPad</h2><ol><li>Tap <b>Share</b> in Safari.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><form method="dialog"><button class="pri" style="width:100%">Got it</button></form></dialog>
+<script>
+"use strict";
+const KEY = 'incentiveledger.v1';
+const THEME_KEY = 'incentiveledger.theme';
+const $ = s => document.querySelector(s);
+const BR = { 'W-H': 'WHITE HEALTH', 'K-V': 'KEENVITA', 'H-A': 'HEALTH AID', 'P-P': "PURITAN'S PRIDE", 'PAX': 'PAXAS / TAUROPAX', 'G-R': 'GLOW RADIANCE' };
+const CAT = `W-H|MAGNESIUM GLYCINATE|WHITE HEALTH MAGNESIUM GLYCINATE|189
+W-H|MAGNESIUM (PROMO)|WHITE HEALTH MAGNESIUM GLYCINATE (SALE)|143.5
+W-H|PROBIOTIC XTRA|WHITE HEALTH PROBIOTIC XTRA|310
+W-H|VITA C-1000 LIPO|WHITE HEALTH VITA C-1000 LIPOSOMAL|160
+W-H|SLIM DETOX CAPS|WHITE HEALTH SLIM DETOX CAPS|189
+W-H|COQ 10 30S|WHITE HEALTH COQ 10 30S|229.05
+W-H|COQ10 100MG 60S|WHITE HEALTH COQ10 100MG 60S|240
+W-H|VIT D3 FORTE|WHITE HEALTH VIT D3 FORTE|208
+W-H|OMEGA 3 TRIPLE|WHITE HEALTH OMEGA 3 TRIPLE STRENGTH 90S|275
+K-V|OMEGA 3 2000MG|KEENVITA OMEGA 3 2000MG|299
+K-V|MOVFLEX JOINT|KEENVITA MOVFLEX JOINT CARE|299
+K-V|MULTICOMPLETE|KEENVITA MULTICOMPLETE|225
+K-V|MAGNESIUM 500MG|KEENVITA MAGNESIUM GLYCINATE 500MG 60S|189
+K-V|VIT D3 5000 IU|KEENVITA VITAMIN D3 5000 IU 120 SOFTGELS|145
+K-V|COQ10 200MG|KEENVITA COQ10 200MG 60 CAPSULES|260
+H-A|HAIR VIT CAPS|HEALTH AID HAIR VIT CAPS|126
+H-A|KIDS PROBIO|HEALTH AID KIDS PROBIO|126
+H-A|FEMEMVIT TABS|HEALTH AID FEMEMVIT TABS|126
+H-A|MAGNESIUM BISGLY|HEALTH AID MAGNESIUM BISGLYCINATE|200
+H-A|MAGNESIUM 100|HEALTH AID MAGNESIUM BISGLYCINATE|100
+H-A|PSYLLIUM HUSK|HEALTH AID PSYLLIUM HUSK|152.25
+H-A|VITAMIN B50|HEALTH AID VITAMIN B50 COMPLEX|73.5
+H-A|VIT C ORANGE|HEALTH AID VIT C 1000MG EFF ORANGE|42.5
+H-A|VIT C BLKCRNT|HEALTH AID VIT C 1000MG EFF BLKCRNT|42.34
+H-A|ZIMACAL EFF|HEALTH AID ZIMACAL EFFERVESCENT|100
+H-A|KIDZ OMEGA LIQ|HEALTH AID KIDZ OMEGA LIQUID|157.5
+H-A|LIVER CARE TAB|HEALTH AID LIVER CARE TAB|220.5
+H-A|OSTEZOIN 90S|HEALTH AID OSTEZOIN TAB 90S|145
+H-A|CARBOSLIM 60S|HEALTH AID CARBOSLIM CAPS 60S|155
+P-P|COLLAGEN 1000MG|PURITAN'S PRIDE HYDROLYZED COLLAGEN 1000MG 180 TABS|165
+P-P|MELATONIN 3MG|PURITAN'S PRIDE MELATONIN 3MG 120 TABLETS|75
+P-P|BIOTIN 10000MCG|PURITAN'S PRIDE BIOTIN 10000 MCG 100 SOFTGELS|110
+P-P|L-CARNITINE 500|PURITAN'S PRIDE L-CARNITINE 500MG 60 TABLETS|135
+P-P|GLUCOSAMINE|PURITAN'S PRIDE GLUCOSAMINE CHONDROITIN COMPLEX 90S|145
+P-P|VIT C ROSE HIPS|PURITAN'S PRIDE VITAMIN C 1000MG WITH ROSE HIPS 100S|95
+PAX|TAUROPAX FORCE|TAUROPAX FORCE 60 CAPSULES|290
+PAX|BELLY FAT 120S|PAXAS BELLY FAT 120 CAPS|210
+PAX|SLIMMING EFF|PAXAS SLIMMING TABS 20 EFFERVESCENT|95
+PAX|SERENITY SHOTS|PAXAS SERENITY SHOTS 60ML|45
+G-R|VIRILE PERFORM|GLOW RADIANCE VIRILE ENHA PERFORM|252`;
 
-        <!-- ========== HEADER ========== -->
-        <div class="header">
-            <div class="header-left">
-                <h1><i class="fas fa-database"></i> VYSA23-10 · Master Data</h1>
-                <div class="subtitle">
-                    <span><i class="fas fa-calendar-alt"></i> 2026-10-23 → 2026-11-10</span>
-                    <span class="badge blue">AED</span>
-                    <span class="badge green"><i class="fas fa-check-circle"></i> Cleaned & Normalized</span>
-                    <span class="badge amber"><i class="fas fa-flag"></i> 11 Review flags</span>
-                </div>
-            </div>
-            <div>
-                <span class="badge" style="font-size:0.8rem; background:#0f172a; color:white; padding:8px 18px;">
-                    <i class="fas fa-code-branch"></i> v1.0 · Production Ready
-                </span>
-            </div>
-        </div>
+/* ---------- Data ---------- */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const seed = () => ({
+  stores: ['Dubai Mall', 'Residence Tower', 'IBN Battuta'],
+  cur: 'Dubai Mall',
+  cat: CAT.split('\n').map(l => { const [b, n, f, p] = l.split('|'); return { id: uid(), b, n, f, p: +p }; }),
+  rows: [], dayStore: {}, extra: [], inc: 10, sentUpTo: '', received: 0,
+  storeInc: {} // per-store incentive override
+});
+let db = (() => {
+  try {
+    const d = Object.assign(seed(), JSON.parse(localStorage.getItem(KEY)));
+    if (!d.cat.length) d.cat = seed().cat;
+    if (!d.storeInc) d.storeInc = {};
+    return d;
+  } catch (e) { return seed(); }
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Storage full – could not save'); } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const r2 = n => Math.round((+n || 0) * 100) / 100;
+const m = n => r2(n).toFixed(2);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const fd = d => d.split('-').reverse().join('-');
+const ddmmyy = d => d.slice(8, 10) + d.slice(5, 7) + d.slice(2, 4);
+const monthOf = d => d.slice(0, 7); // YYYY-MM
+const monthLabel = ym => { const [y, mo] = ym.split('-'); const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return `${names[+mo - 1]} ${y}`; };
+let toastTimer = null, toastAction = null;
+const toast = (t, action) => {
+  const e = $('#toast');
+  e.innerHTML = `<span>${esc(t)}</span>` + (action ? `<button id="toastAct">${esc(action.label)}</button>` : '');
+  toastAction = action || null;
+  if (action) $('#toastAct').onclick = () => { action.fn(); e.classList.remove('on'); toastAction = null; };
+  e.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { e.classList.remove('on'); toastAction = null; }, action ? 5000 : 2200);
+};
+const dates = () => [...new Set([...db.rows.map(r => r.date), ...db.extra])].sort();
+const rowsOf = d => db.rows.filter(r => r.date === d);
+const storeOf = d => db.dayStore[d] ?? rowsOf(d)[0]?.place ?? db.cur;
+const incFor = d => { const s = storeOf(d); return (db.storeInc && db.storeInc[s] != null) ? +db.storeInc[s] : db.inc; };
+const dsum = d => { const inc = incFor(d); return rowsOf(d).reduce((a, r) => { const t = r.qty * r.price; a.q += r.qty; a.t += t; a.i += t * inc / 100; return a; }, { q: 0, t: 0, i: 0 }); };
+const allSum = () => dates().reduce((a, d) => { const s = dsum(d); a.q += s.q; a.t += s.t; a.i += s.i; return a; }, { q: 0, t: 0, i: 0 });
+const monthDates = ym => dates().filter(d => monthOf(d) === ym);
 
-        <!-- ========== STATS ========== -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">Locations</div>
-                <div class="stat-value">4</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Products</div>
-                <div class="stat-value">18</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Promotions</div>
-                <div class="stat-value">3</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Transactions</div>
-                <div class="stat-value">50</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Gross Sales</div>
-                <div class="stat-value">13,247<small>AED</small></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Net Sales</div>
-                <div class="stat-value">12,107<small>AED</small></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">DQ Logs</div>
-                <div class="stat-value">14</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">SKUs Sold</div>
-                <div class="stat-value">17<small>/18</small></div>
-            </div>
-        </div>
+/* ---------- State ---------- */
+let view = 'dash', curDate = today(), qStr = '', fb = 'ALL', lastTap = 0, last = null, bt = null;
+let ledgerFilter = { q: '', from: '', to: '' };
+const titles = { dash: 'Dashboard', entries: 'Entries', ledger: 'Ledger', history: 'History' };
 
-        <!-- ========== TWO COLUMN: LOCATIONS & PROMOTIONS ========== -->
-        <div class="two-col-grid">
-            <!-- Locations -->
-            <div>
-                <div class="section-title">
-                    <i class="fas fa-store"></i> Locations
-                    <span class="count">4</span>
-                </div>
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Type</th>
-                                <th>City</th>
-                                <th>Active</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td class="text-mono">LOC-01</td><td>DUBAI MALL</td><td>MALL</td><td>Dubai</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i></span></td></tr>
-                            <tr><td class="text-mono">LOC-02</td><td>MARINA MALL</td><td>MALL</td><td>Dubai</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i></span></td></tr>
-                            <tr><td class="text-mono">LOC-03</td><td>RESIDENCE</td><td>RESIDENCE</td><td>Dubai</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i></span></td></tr>
-                            <tr><td class="text-mono">LOC-04</td><td>OUTLET MALL</td><td>OUTLET</td><td>Dubai</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i></span></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+/* ---------- Table rendering ---------- */
+const rowHtml = r => { const t = r.qty * r.price; const inc = incFor(r.date); return `<tr><td><input data-f="item" data-id="${r.id}" value="${esc(r.item)}" aria-label="Item"></td>
+  <td><div class="q"><button data-act="dec" data-id="${r.id}" aria-label="Decrease quantity">−</button><input data-f="qty" data-id="${r.id}" type="number" step="any" min="0" inputmode="decimal" value="${r.qty}" aria-label="Quantity"><button data-act="inc" data-id="${r.id}" aria-label="Increase quantity">+</button></div></td>
+  <td><input data-f="price" data-id="${r.id}" type="number" step="any" min="0" inputmode="decimal" value="${r.price}" aria-label="Unit price" style="width:80px"></td>
+  <td class="num">${m(t)}</td><td class="num">${m(t * inc / 100)}</td><td class="num">${m(t)}</td>
+  <td><input data-f="place" data-id="${r.id}" value="${esc(r.place)}" aria-label="Sold place"></td><td><button class="sm" data-act="del" data-id="${r.id}" aria-label="Delete row">✕</button></td></tr>`; };
+const group = d => {
+  const s = dsum(d), inc = incFor(d), storeInc = db.storeInc && db.storeInc[storeOf(d)] != null;
+  return `<tbody><tr class="gh"><td colspan="8"><div class="gb"><label>STORE: <input data-f="store" data-d="${d}" value="${esc(storeOf(d))}" aria-label="Store worked on ${fd(d)}"></label><b>DATE: ${fd(d)}</b>
+  <span class="badge">INC ${inc}%${storeInc ? ' ★' : ''}</span>
+  <button class="sm" data-act="waDay" data-id="${d}">💬 WA</button><button class="sm" data-act="addItem" data-id="${d}">+ Item</button></div></td></tr>
+  ${rowsOf(d).map(rowHtml).join('')}<tr class="st"><td>TOTAL</td><td>${r2(s.q)}</td><td></td><td class="num">${m(s.t)}</td><td class="num">${m(s.i)}</td><td class="num">${m(s.t)}</td><td colspan="2"></td></tr></tbody>`;
+};
+const tableWrap = (ds, grand) => {
+  const g = allSum();
+  return `<div class="tw"><table><thead><tr><th>ITEM</th><th>QTY</th><th>UNIT PRICE</th><th>TOTAL</th><th>INCENTIVE</th><th>DAY SALES</th><th>SOLD PLACE</th><th><span aria-label="Delete">✕</span></th></tr></thead>
+  ${ds.map(group).join('')}${grand ? `<tfoot><tr class="gt"><td>GRAND TOTAL (ALL DATES)</td><td>${r2(g.q)}</td><td></td><td class="num">${m(g.t)}</td><td class="num">${m(g.i)}</td><td class="num">${m(g.t)}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>`;
+};
 
-            <!-- Promotions -->
-            <div>
-                <div class="section-title">
-                    <i class="fas fa-tags"></i> Promotions
-                    <span class="count">3</span>
-                </div>
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Code</th>
-                                <th>Type</th>
-                                <th>Description</th>
-                                <th>Buy</th>
-                                <th>Get</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td class="text-mono">PRO-01</td><td><span class="promo-tag">B1GSH</span></td><td>BOGO</td><td>Buy 1 Get 1 (Same Item Free)</td><td>1</td><td>1</td></tr>
-                            <tr><td class="text-mono">PRO-02</td><td><span class="promo-tag">BOSH</span></td><td>BOGO_HALF</td><td>Buy One, Second at Half Price</td><td>1</td><td>1</td></tr>
-                            <tr><td class="text-mono">PRO-03</td><td><span class="promo-tag">B1G1</span></td><td>BOGO</td><td>Buy 1 Get 1 Free</td><td>1</td><td>1</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+/* ---------- Views ---------- */
+const gridHtml = () => {
+  const q = qStr.toLowerCase();
+  return db.cat.filter(c => (fb === 'ALL' || c.b === fb) && (!q || (c.n + c.f + c.b).toLowerCase().includes(q)))
+    .map(c => `<button class="tile" data-act="tap" data-id="${c.id}" aria-label="Add ${esc(c.f)}, ${c.p}"><i>${esc(c.b)}</i><span>${esc(c.n)}</span><b>${+c.p}</b></button>`).join('') || '<div class="empty" style="grid-column:1/-1">No products match.</div>';
+};
+function entries() {
+  const bs = ['ALL', ...new Set([...Object.keys(BR), ...db.cat.map(c => c.b)])];
+  return `<div class="chips" aria-label="Store location">${db.stores.map((s, i) => `<button class="chip ${s === db.cur ? 'on' : ''}" data-act="store" data-id="${i}">${esc(s)}</button>`).join('')}<button class="chip" data-act="editStores">+ Edit / Add Store</button></div>
+  <div class="row" style="margin:4px 0 6px"><input id="cd" type="date" value="${curDate}" aria-label="Entry date"><input id="q" type="search" placeholder="Search products" value="${esc(qStr)}" aria-label="Search products"><button class="pri" data-act="addTile" style="flex:0 0 auto">+ Tile</button></div>
+  <div class="chips">${bs.map(b => `<button class="chip ${b === fb ? 'on' : ''}" data-act="brand" data-id="${b}">${esc(b)}</button>`).join('')}</div>
+  <div id="grid" class="grid4">${gridHtml()}</div><div id="dt">${tableWrap([curDate])}</div>`;
+}
+function dash() {
+  const g = allSum();
+  const td = dsum(today());
+  const ym = monthOf(today());
+  const mtd = monthDates(ym).reduce((a, d) => { const s = dsum(d); a.q += s.q; a.t += s.t; a.i += s.i; return a; }, { q: 0, t: 0, i: 0 });
+  const pend = g.i - db.received;
+  // top products (all time)
+  const prod = {};
+  db.rows.forEach(r => { const k = r.item; prod[k] = prod[k] || { q: 0, t: 0, i: 0 }; prod[k].q += r.qty; prod[k].t += r.qty * r.price; prod[k].i += r.qty * r.price * incFor(r.date) / 100; });
+  const top = Object.entries(prod).sort((a, b) => b[1].t - a[1].t).slice(0, 5);
+  // recent dates
+  const recent = dates().slice(-5).reverse();
+  return `<div class="card"><h2>Today · ${fd(today())}</h2>
+    <div class="boxes4"><div><small>TODAY SALES</small><b>${m(td.t)}</b></div><div><small>TODAY INCENTIVE</small><b>${m(td.i)}</b></div><div><small>ITEMS SOLD</small><b>${r2(td.q)}</b></div><div><small>STORE</small><b style="font-size:.8rem">${esc(storeOf(today()))}</b></div></div></div>
+  <div class="card"><h2>This month · ${monthLabel(ym)}</h2>
+    <div class="boxes4"><div><small>MONTH SALES</small><b>${m(mtd.t)}</b></div><div><small>MONTH INCENTIVE</small><b>${m(mtd.i)}</b></div><div><small>DAYS</small><b>${monthDates(ym).length}</b></div><div><small>ITEMS</small><b>${r2(mtd.q)}</b></div></div></div>
+  <div class="card"><h2>All time</h2>
+    <div class="boxes"><div><small>TOTAL INCENTIVE</small><b>${m(g.i)}</b></div><div><small>RECEIVED</small><b>${m(db.received)}</b></div><div><small>PENDING</small><b class="${pend > 0 ? 'pend' : 'ok'}">${m(pend)}</b></div></div></div>
+  <div class="card"><h2>Top products</h2>${top.length ? top.map(([n, v]) => `<div class="item"><div><b>${esc(n)}</b><small>${r2(v.q)} qty · AED ${m(v.t)}</small></div><span class="badge ok">${m(v.i)}</span></div>`).join('') : '<div class="empty">No sales yet.</div>'}</div>
+  <div class="card"><h2>Recent days</h2>${recent.length ? recent.map(d => { const s = dsum(d); return `<div class="item"><div><b>${fd(d)}</b> · ${esc(storeOf(d))}<small>${rowsOf(d).length} items · AED ${m(s.t)} · inc ${m(s.i)}</small></div><button data-act="waDay" data-id="${d}" aria-label="Share ${fd(d)}">💬</button></div>`; }).join('') : '<div class="empty">No dates yet.</div>'}</div>`;
+}
+function ledger() {
+  let ds = dates().reverse();
+  if (ledgerFilter.q) { const q = ledgerFilter.q.toLowerCase(); ds = ds.filter(d => rowsOf(d).some(r => r.item.toLowerCase().includes(q)) || storeOf(d).toLowerCase().includes(q)); }
+  if (ledgerFilter.from) ds = ds.filter(d => d >= ledgerFilter.from);
+  if (ledgerFilter.to) ds = ds.filter(d => d <= ledgerFilter.to);
+  return `<div class="bar2"><label>INCENTIVE % <input id="ci" type="number" min="1" max="100" step="any" value="${db.inc}"></label>
+  <button data-act="addDate">+ Date</button><button data-act="paste">📥 PASTE</button><button data-act="waAll">💬 WA All</button><button data-act="jpg">📸 JPG</button><button data-act="tsv">📋 TSV</button><button data-act="csv">📊 CSV</button><button data-act="catalog">🗂 Catalog</button></div>
+  <div class="row" style="margin-bottom:8px"><input id="lq" type="search" placeholder="Filter items / store" value="${esc(ledgerFilter.q)}" aria-label="Filter ledger"><input id="lfrom" type="date" value="${ledgerFilter.from}" aria-label="From date"><input id="lto" type="date" value="${ledgerFilter.to}" aria-label="To date"><button data-act="clearFilter" style="flex:0 0 auto">Clear</button></div>
+  ${ds.length ? tableWrap(ds, true) : '<div class="empty">No dates match. Use ENTRIES to tap products, or + Date / PASTE.</div>'}`;
+}
+function history() {
+  const g = allSum(), pend = g.i - db.received;
+  const months = [...new Set(dates().map(monthOf))].sort().reverse();
+  return `<div class="card"><label>REPORT SENT UP TO DATE<input id="sent" type="date" value="${db.sentUpTo}"></label>
+  <label>AMOUNT RECEIVED (AED)<input id="rec" type="number" min="0" step="any" inputmode="decimal" value="${db.received || ''}" placeholder="Have you got amount?"></label>
+  <div class="boxes"><div><small>TOTAL INCENTIVE</small><b>${m(g.i)}</b></div><div><small>RECEIVED</small><b>${m(db.received)}</b></div><div><small>PENDING</small><b class="${pend > 0 ? 'pend' : 'ok'}">${m(pend)}</b></div></div></div>
+  ${months.map(ym => { const mds = monthDates(ym); const ms = mds.reduce((a, d) => { const s = dsum(d); a.q += s.q; a.t += s.t; a.i += s.i; return a; }, { q: 0, t: 0, i: 0 });
+    return `<div class="card"><h2>${monthLabel(ym)}</h2><div class="boxes"><div><small>SALES</small><b>${m(ms.t)}</b></div><div><small>INCENTIVE</small><b>${m(ms.i)}</b></div><div><small>DAYS</small><b>${mds.length}</b></div></div>
+    ${mds.reverse().map(d => { const s = dsum(d), sentOk = db.sentUpTo && d <= db.sentUpTo; return `<div class="item"><div><b>${fd(d)}</b> · ${esc(storeOf(d))}<small>${rowsOf(d).length} items · AED ${m(s.t)}</small><span class="badge ${sentOk ? 'ok' : 'pend'}">${sentOk ? '✓ REPORT SENT' : 'PENDING REPORT'}</span></div><button data-act="waDay" data-id="${d}" aria-label="Share ${fd(d)} on WhatsApp">💬</button></div>`; }).join('')}</div>`;
+  }).join('') || '<div class="empty">No saved dates yet.</div>'}
+  <div class="row"><button data-act="backup">Backup (JSON)</button><button data-act="restore">Restore (JSON)</button><button data-act="install">Install app</button><button data-act="reset" style="color:var(--bad)">Reset all</button></div>`;
+}
+const views = { dash, entries, ledger, history };
+function render() {
+  $('#main').innerHTML = views[view]();
+  $('#title').textContent = titles[view];
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.id === view ? 'page' : 'false'));
+}
+const refresh = () => { save(); if (view === 'entries') { const dt = $('#dt'); if (dt) dt.innerHTML = tableWrap([curDate]); } else render(); };
 
-        <!-- ========== PRODUCTS (Master) ========== -->
-        <div class="section-title">
-            <i class="fas fa-pills"></i> Products (Master)
-            <span class="count">18</span>
-        </div>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Product ID</th>
-                        <th>Name</th>
-                        <th>Brand</th>
-                        <th>Category</th>
-                        <th>Pack</th>
-                        <th class="text-right">Std Price (AED)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td class="text-mono">PRD-01</td><td>WHITE HEALTH MAGNESIUM GLYCINATE 400MG 60CAPS</td><td>WHITE HEALTH</td><td>Magnesium</td><td>60CAPS</td><td class="text-right">189.00</td></tr>
-                    <tr><td class="text-mono">PRD-02</td><td>WHITE HEALTH PROBIOTIC XTRA 50 BILLION 30S</td><td>WHITE HEALTH</td><td>Probiotic</td><td>30S</td><td class="text-right">298.00</td></tr>
-                    <tr><td class="text-mono">PRD-03</td><td>HEALTH AID FEMEMVIT TABS 60S</td><td>HEALTH AID</td><td>Women's Health</td><td>60S</td><td class="text-right">126.00</td></tr>
-                    <tr><td class="text-mono">PRD-04</td><td>KEENVITA MOVFLEX JOINT CARE 120 TAB</td><td>KEENVITA</td><td>Joint Care</td><td>120TAB</td><td class="text-right">299.00</td></tr>
-                    <tr><td class="text-mono">PRD-05</td><td>HEALTH AID MAGNESIUM BISGLYCINATE 375MG VIT B6 TAB 60S</td><td>HEALTH AID</td><td>Magnesium</td><td>60S</td><td class="text-right">200.00</td></tr>
-                    <tr><td class="text-mono">PRD-06</td><td>HEALTH AID HAIR VIT CAPS 30S</td><td>HEALTH AID</td><td>Hair Care</td><td>30S</td><td class="text-right">150.00</td></tr>
-                    <tr><td class="text-mono">PRD-07</td><td>HEALTH AID PSYLLIUM HUSK 100MG VEG CAPS 60S</td><td>HEALTH AID</td><td>Digestive</td><td>60S</td><td class="text-right">152.25</td></tr>
-                    <tr><td class="text-mono">PRD-08</td><td>TAUROPAX FORCE 60 CAPSULES</td><td>TAUROPAX</td><td>General Health</td><td>60CAPS</td><td class="text-right">290.00</td></tr>
-                    <tr><td class="text-mono">PRD-09</td><td>PURITAN'S PRIDE VIT D</td><td>PURITAN'S PRIDE</td><td>Vitamin D</td><td>—</td><td class="text-right">122.00</td></tr>
-                    <tr><td class="text-mono">PRD-10</td><td>HEALTH AID VITAMIN B50 COMPLEX TABS 30S</td><td>HEALTH AID</td><td>Vitamin B</td><td>30S</td><td class="text-right">100.00</td></tr>
-                    <tr><td class="text-mono">PRD-11</td><td>NUTRIGEN OMGA</td><td>NUTRIGEN</td><td>Omega</td><td>—</td><td class="text-right">100.00</td></tr>
-                    <tr><td class="text-mono">PRD-12</td><td>HEALTH AID KIDZ OMEGA LIQUID 200ML</td><td>HEALTH AID</td><td>Kids Health</td><td>200ML</td><td class="text-right">157.50</td></tr>
-                    <tr><td class="text-mono">PRD-13</td><td>KEENVITA OMEGA 3 2000MG 120 TAB</td><td>KEENVITA</td><td>Omega</td><td>120TAB</td><td class="text-right">299.00</td></tr>
-                    <tr><td class="text-mono">PRD-14</td><td>WHITE HEALTH COQ 10 30S TAB</td><td>WHITE HEALTH</td><td>CoQ10</td><td>30S</td><td class="text-right">229.05</td></tr>
-                    <tr><td class="text-mono">PRD-15</td><td>FEMPAX 60S</td><td>FEMPAX</td><td>Women's Health</td><td>60S</td><td class="text-right">282.00</td></tr>
-                    <tr><td class="text-mono">PRD-16</td><td>HEALTH AID LIVER CARE TAB 60S</td><td>HEALTH AID</td><td>Liver Care</td><td>60S</td><td class="text-right">220.50</td></tr>
-                    <tr><td class="text-mono">PRD-17</td><td>HEALTH AID VIT C 1000MG EFF ORANGE 20S</td><td>HEALTH AID</td><td>Vitamin C</td><td>20S</td><td class="text-right">42.50</td></tr>
-                    <tr><td class="text-mono">PRD-18</td><td>WHITE HEALTH VIT D3 FORTE 4000IU 60S</td><td>WHITE HEALTH</td><td>Vitamin D</td><td>60S</td><td class="text-right">208.00</td></tr>
-                </tbody>
-            </table>
-        </div>
+/* ---------- Dialog helper ---------- */
+function form(title, fields, cb) {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog"><h2>${title}</h2>${fields.map(f => {
+    if (f.t === 'area') return `<label>${f.l}<textarea name="${f.k}" rows="9" placeholder="${esc(f.ph || '')}">${esc(f.v || '')}</textarea></label>`;
+    if (f.t === 'select') return `<label>${f.l}<select name="${f.k}">${f.opts.map(o => `<option value="${esc(o.v)}" ${o.v === f.v ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select></label>`;
+    return `<label>${f.l}<input name="${f.k}" type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.t === 'number' ? 'step="any" min="0" inputmode="decimal"' : ''}></label>`;
+  }).join('')}
+  <div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="pri">Save</button></div></form>`;
+  d.querySelector('form').onsubmit = e => { if (e.submitter && e.submitter.value === 'ok') { cb(Object.fromEntries(new FormData(e.target))); save(); render(); } };
+  d.showModal();
+}
 
-        <!-- ========== SALES TRANSACTIONS (Fact) ========== -->
-        <div class="section-title">
-            <i class="fas fa-receipt"></i> Sales Transactions
-            <span class="count">50</span>
-        </div>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Txn ID</th>
-                        <th>Location</th>
-                        <th>Date</th>
-                        <th>Product</th>
-                        <th class="text-center">Qty</th>
-                        <th class="text-right">Unit Price</th>
-                        <th class="text-right">Gross</th>
-                        <th>Promo</th>
-                        <th class="text-right">Discount</th>
-                        <th class="text-right">Net</th>
-                        <th>DQ Flag</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td class="text-mono">TXN-001</td><td>DUBAI MALL</td><td>2026-10-23</td><td>PRD-01</td><td class="text-center">2</td><td class="text-right">189.00</td><td class="text-right">378.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">378.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-002</td><td>DUBAI MALL</td><td>2026-10-23</td><td>PRD-02</td><td class="text-center">1</td><td class="text-right">298.00</td><td class="text-right">298.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">298.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-003</td><td>MARINA MALL</td><td>2026-10-24</td><td>PRD-01</td><td class="text-center">1</td><td class="text-right">189.00</td><td class="text-right">189.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">189.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-004</td><td>MARINA MALL</td><td>2026-10-24</td><td>PRD-02</td><td class="text-center">1</td><td class="text-right">298.00</td><td class="text-right">298.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">298.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-005</td><td>DUBAI MALL</td><td>2026-10-25</td><td>PRD-03</td><td class="text-center">1</td><td class="text-right">126.00</td><td class="text-right">126.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">126.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-006</td><td>DUBAI MALL</td><td>2026-10-25</td><td>PRD-01</td><td class="text-center">2</td><td class="text-right">189.00</td><td class="text-right">378.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">378.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-007</td><td>DUBAI MALL</td><td>2026-10-25</td><td>PRD-04</td><td class="text-center">1</td><td class="text-right">299.00</td><td class="text-right">299.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">299.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-008</td><td>MARINA MALL</td><td>2026-10-27</td><td>PRD-01</td><td class="text-center">1</td><td class="text-right">189.00</td><td class="text-right">189.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">189.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-009</td><td>MARINA MALL</td><td>2026-10-27</td><td>PRD-05</td><td class="text-center">1</td><td class="text-right">200.00</td><td class="text-right">200.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">200.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-010</td><td>DUBAI MALL</td><td>2026-10-28</td><td>PRD-01</td><td class="text-center">2</td><td class="text-right">189.00</td><td class="text-right">378.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">378.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-011</td><td>DUBAI MALL</td><td>2026-10-28</td><td>PRD-04</td><td class="text-center">1</td><td class="text-right">299.00</td><td class="text-right">299.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">299.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-012</td><td>DUBAI MALL</td><td>2026-10-28</td><td>PRD-06</td><td class="text-center">2</td><td class="text-right">150.00</td><td class="text-right">300.00</td><td><span class="promo-tag">B1GSH</span></td><td class="text-right">150.00</td><td class="text-right">150.00</td><td><span class="flag-review"><i class="fas fa-exclamation-triangle"></i> REVIEW</span></td></tr>
-                    <tr><td class="text-mono">TXN-013</td><td>DUBAI MALL</td><td>2026-10-28</td><td>PRD-02</td><td class="text-center">1</td><td class="text-right">298.00</td><td class="text-right">298.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">298.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-014</td><td>DUBAI MALL</td><td>2026-10-29</td><td>PRD-01</td><td class="text-center">1</td><td class="text-right">189.00</td><td class="text-right">189.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">189.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-015</td><td>DUBAI MALL</td><td>2026-10-29</td><td>PRD-02</td><td class="text-center">1</td><td class="text-right">298.00</td><td class="text-right">298.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">298.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-016</td><td>DUBAI MALL</td><td>2026-10-29</td><td>PRD-07</td><td class="text-center">1</td><td class="text-right">152.25</td><td class="text-right">152.25</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">152.25</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-017</td><td>DUBAI MALL</td><td>2026-10-29</td><td>PRD-08</td><td class="text-center">1</td><td class="text-right">152.25</td><td class="text-right">152.25</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">152.25</td><td><span class="flag-review"><i class="fas fa-exclamation-triangle"></i> REVIEW</span></td></tr>
-                    <tr><td class="text-mono">TXN-018</td><td>RESIDENCE</td><td>2026-10-30</td><td>PRD-09</td><td class="text-center">1</td><td class="text-right">122.00</td><td class="text-right">122.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">122.00</td><td><span class="flag-ok"><i class="fas fa-check-circle"></i> OK</span></td></tr>
-                    <tr><td class="text-mono">TXN-019</td><td>RESIDENCE</td><td>2026-10-30</td><td>PRD-07</td><td class="text-center">1</td><td class="text-right">152.00</td><td class="text-right">152.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">152.00</td><td><span class="flag-review"><i class="fas fa-exclamation-triangle"></i> REVIEW</span></td></tr>
-                    <tr><td class="text-mono">TXN-020</td><td>RESIDENCE</td><td>2026-10-30</td><td>PRD-05</td><td class="text-center">2</td><td class="text-right">200.00</td><td class="text-right">400.00</td><td><span class="promo-tag">BOSH</span></td><td class="text-right">100.00</td><td class="text-right">300.00</td><td><span class="flag-review"><i class="fas fa-exclamation-triangle"></i> REVIEW</span></td></tr>
-                    <tr><td class="text-mono">TXN-021</td><td>RESIDENCE</td><td>2026-10-30</td><td>PRD-08</td><td class="text-center">1</td><td class="text-right">290.00</td><td class="text-right">290.00</td><td><span class="promo-tag empty">—</span></td><td class="text-right">0.00</td><td class="text-right">290.00
+/* ---------- Export / share / import ---------- */
+const q = c => { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; };
+function exportText(sep) {
+  const L = [];
+  dates().forEach(d => {
+    const s = dsum(d), inc = incFor(d);
+    L.push(['STORE', storeOf(d), 'DATE', fd(d), 'INC%', inc], ['ITEM', 'QTY', 'UNIT PRICE (AED)', 'TOTAL (AED)', `INCENTIVE ${inc}% (AED)`, 'DAY SALES', 'SOLD PLACE']);
+    rowsOf(d).forEach(r => { const t = r.qty * r.price; L.push([r.item, r.qty, m(r.price), m(t), m(t * inc / 100), m(t), r.place]); });
+    L.push(['TOTAL', r2(s.q), '', m(s.t), m(s.i), m(s.t)], []);
+  });
+  return L.map(a => a.map(c => sep === '\t' ? c : q(c)).join(sep)).join('\n');
+}
+function waText(ds) {
+  let T = 0, I = 0;
+  const out = ds.map(d => {
+    const s = dsum(d), inc = incFor(d); T += s.t; I += s.i;
+    return [`${ddmmyy(d)} - ${storeOf(d)}`, ...rowsOf(d).map(r => `${r.item}*${r.qty} - ${m(r.qty * r.price)}`), `Total - ${m(s.t)}`, `Incentive ${inc}% - ${m(s.i)}`].join('\n');
+  });
+  if (ds.length > 1) out.push(`Grand total - ${m(T)}\nIncentive - ${m(I)}`);
+  return out.join('\n\n');
+}
+const sendWA = ds => ds.length ? window.open('https://wa.me/?text=' + encodeURIComponent(waText(ds)), '_blank') : toast('Nothing to share');
+const dl = (n, b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 500); };
+const pd = s => { s = String(s || '').trim(); let x = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/); if (x) return `${x[3]}-${p2(x[2])}-${p2(x[1])}`; x = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return x ? x[0] : null; };
+const num = s => parseFloat(String(s).replace(/[^\d.\-]/g, '')) || 0;
+const cells = l => { if (l.includes('\t')) return l.split('\t').map(x => x.trim()); const o = []; let c = '', qt = false; for (const ch of l) { if (ch === '"') qt = !qt; else if (ch === ',' && !qt) { o.push(c.trim()); c = ''; } else c += ch; } o.push(c.trim()); return o; };
+function importText(t) {
+  let bd = null, n = 0;
+  t.split(/\r?\n/).forEach(l => {
+    if (!l.trim()) return; const c = cells(l), h = (c[0] || '').toUpperCase();
+    if (h === 'STORE') { bd = pd(c[3]); if (bd && c[1]) db.dayStore[bd] = c[1]; if (bd && c[4] === 'INC%' && c[5] != null && c[5] !== '') db.storeInc[c[1]] = num(c[5]); return; }
+    if (h === 'ITEM' || h === 'TOTAL' || h === 'DATE') return;
+    let r = null; const d0 = pd(c[0]);
+    if (d0 && c.length >= 5) r = { date: d0, item: c[2], qty: num(c[3]), price: num(c[4]) };
+    else if (bd && c.length >= 3) r = { date: bd, item: c[0], qty: num(c[1]), price: num(c[2]), place: c[6] };
+    if (r && r.item && r.qty) { r.id = uid(); r.place = r.place || db.dayStore[r.date] || db.cur; db.rows.push(r); n++; }
+  });
+  return n;
+}
+function drawJpg() {
+  const ds = dates(); if (!ds.length) return toast('Nothing to export');
+  const C = [['ITEM', 330], ['QTY', 50], ['UNIT', 80], ['TOTAL', 90], ['INC', 80], ['DAY SALES', 100], ['SOLD PLACE', 190]], W = 1000, LH = 26, L = [];
+  L.push({ k: 't', c: [`INCENTIVE LEDGER · ${fd(today())}`] });
+  L.push({ k: 'h', c: C.map(x => x[0]) });
+  ds.forEach(d => {
+    const s = dsum(d), inc = incFor(d);
+    L.push({ k: 's', c: [`STORE: ${storeOf(d)}     DATE: ${fd(d)}     INC: ${inc}%`] });
+    rowsOf(d).forEach(r => { const t = r.qty * r.price; L.push({ k: 'r', c: [r.item, r.qty, m(r.price), m(t), m(t * inc / 100), m(t), r.place] }); });
+    L.push({ k: 'u', c: ['TOTAL', r2(s.q), '', m(s.t), m(s.i), m(s.t)] });
+  });
+  const g = allSum(); L.push({ k: 'g', c: ['GRAND TOTAL (ALL DATES)', r2(g.q), '', m(g.t), m(g.i), m(g.t)] });
+  const cv = document.createElement('canvas'), S = 2, H = L.length * LH + 20; cv.width = W * S; cv.height = H * S;
+  const x = cv.getContext('2d'); x.scale(S, S); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.textBaseline = 'middle';
+  const fit = (t, w) => { t = String(t); while (x.measureText(t).width > w && t.length > 1) t = t.slice(0, -1); return t; };
+  L.forEach((ln, i) => {
+    const y = 10 + i * LH, bg = { t: '#0f766e', h: '#0f766e', s: '#d6eeeb', u: '#eef1f3', g: '#0f766e' }[ln.k];
+    if (bg) { x.fillStyle = bg; x.fillRect(0, y, W, LH); }
+    x.fillStyle = (ln.k === 'h' || ln.k === 'g' || ln.k === 't') ? '#fff' : '#16202a';
+    x.font = (ln.k === 'r' ? '' : 'bold ') + (ln.k === 't' ? '15px' : '13px') + ' system-ui,sans-serif';
+    let cx = 10; ln.c.forEach((t, j) => { x.fillText(fit(t, (ln.k === 's' || ln.k === 't' ? W - 20 : C[j][1]) - 8), cx, y + LH / 2); cx += C[j][1]; });
+    if (ln.k === 'r') { x.fillStyle = '#dde3e8'; x.fillRect(0, y + LH - 1, W, 1); }
+  });
+  cv.toBlob(b => dl(`ledger-${today()}.jpg`, b), 'image/jpeg', 0.92);
+}
+
+/* ---------- Reconfirm pop-up ---------- */
+const hideB = () => { $('#rb').classList.remove('on'); clearTimeout(bt); };
+function showB() {
+  const r = last && db.rows.find(x => x.id === last.id); if (!r) return hideB();
+  const day = dsum(r.date);
+  $('#rb').innerHTML = `<div><b>${esc(r.item)}</b><br>Qty ${r.qty} × ${m(r.price)} = <b>AED ${m(r.qty * r.price)}</b> · Day total <b>${m(day.t)}</b></div>
+  <div class="row"><button data-act="undo">↩️ Undo</button><button data-act="m1">−1 Qty</button><button data-act="p1">+1 Qty</button><button data-act="edit">✏️ Edit</button><button class="pri" data-act="ok">✓ OK</button></div>`;
+  $('#rb').classList.add('on'); clearTimeout(bt); bt = setTimeout(hideB, 6000);
+}
+const lastRow = () => last && db.rows.find(x => x.id === last.id);
+
+/* ---------- Theme ---------- */
+function applyTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved) document.documentElement.dataset.theme = saved;
+  else document.documentElement.removeAttribute('data-theme');
+}
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem(THEME_KEY, next);
+}
+
+/* ---------- Catalog manager ---------- */
+function catalogManager() {
+  const d = $('#dlg');
+  const rows = db.cat.map(c => `<div class="item" data-cat="${c.id}"><div style="flex:1"><b>${esc(c.n)}</b><small>${esc(c.b)} · AED ${m(c.p)}</small></div>
+    <button class="sm" data-act="catEdit" data-id="${c.id}">✏️</button><button class="sm" data-act="catDel" data-id="${c.id}">✕</button></div>`).join('');
+  d.innerHTML = `<h2>Catalog (${db.cat.length})</h2><div style="max-height:50vh;overflow-y:auto;margin-bottom:10px">${rows || '<div class="empty">No products.</div>'}</div>
+    <div class="row"><button data-act="catAdd" class="pri">+ Add product</button><button onclick="$('#dlg').close()">Close</button></div>`;
+  d.showModal();
+}
+
+/* ---------- Actions ---------- */
+let deferred = null, undoDel = null;
+const acts = {
+  nav: id => { view = id; hideB(); render(); $('#main').scrollTop = 0; },
+  store: i => { db.cur = db.stores[+i]; save(); render(); },
+  brand: b => { fb = b; render(); },
+  tap: (id, el) => {
+    const n = Date.now(); if (n - lastTap < 450) return; lastTap = n;
+    const c = db.cat.find(x => x.id === id); if (!c) return;
+    let r = db.rows.find(x => x.date === curDate && x.item === c.f && x.price === c.p && x.place === db.cur), prev = null;
+    if (r) { prev = r.qty; r.qty = r2(r.qty + 1); } else { r = { id: uid(), date: curDate, item: c.f, qty: 1, price: c.p, place: db.cur }; db.rows.push(r); }
+    last = { id: r.id, prev }; refresh(); el.classList.add('hit');
+    setTimeout(() => { el.classList.remove('hit'); showB(); }, 150);
+  },
+  undo: () => { const r = lastRow(); if (r) { if (last.prev === null) db.rows = db.rows.filter(x => x !== r); else r.qty = last.prev; } hideB(); refresh(); },
+  m1: () => { const r = lastRow(); if (!r) return; if (r.qty <= 1) { db.rows = db.rows.filter(x => x !== r); hideB(); } else { r.qty = r2(r.qty - 1); showB(); } refresh(); },
+  p1: () => { const r = lastRow(); if (r) { r.qty = r2(r.qty + 1); showB(); refresh(); } },
+  ok: hideB,
+  edit: () => { const r = lastRow(); if (!r) return; hideB(); form('Edit entry', [{ k: 'item', l: 'Item name', v: r.item }, { k: 'qty', l: 'Quantity', t: 'number', v: r.qty }, { k: 'price', l: 'Unit price (AED)', t: 'number', v: r.price }, { k: 'place', l: 'Store / Sold place', v: r.place }],
+    v => Object.assign(r, { item: v.item.trim(), qty: +v.qty || 0, price: +v.price || 0, place: v.place.trim() })); },
+  editStores: () => {
+    const f = db.stores.map((s, i) => ({ k: 's' + i, l: `Store ${i + 1} (clear to remove)`, v: s }));
+    f.push({ k: 'new', l: 'Add new store / pharmacy name' });
+    f.push({ k: 'inc', l: 'Per-store incentive % (optional, comma list matching order)', v: db.stores.map(s => db.storeInc[s] != null ? db.storeInc[s] : '').join(',') });
+    form('Edit / Add stores', f, v => {
+      const ns = [];
+      db.stores.forEach((old, i) => {
+        const nv = (v['s' + i] || '').trim(); if (!nv) return; ns.push(nv);
+        if (nv !== old) { db.rows.forEach(r => { if (r.place === old) r.place = nv; }); for (const k in db.dayStore) if (db.dayStore[k] === old) db.dayStore[k] = nv; if (db.cur === old) db.cur = nv; if (db.storeInc[old] != null) { db.storeInc[nv] = db.storeInc[old]; delete db.storeInc[old]; } }
+      });
+      const nw = (v.new || '').trim(); if (nw && !ns.includes(nw)) { ns.push(nw); db.cur = nw; }
+      if (ns.length) db.stores = ns; if (!db.stores.includes(db.cur)) db.cur = db.stores[0];
+      // parse per-store incentive
+      const incs = (v.inc || '').split(',').map(x => x.trim());
+      db.stores.forEach((s, i) => { const val = incs[i]; if (val === '' || val == null) delete db.storeInc[s]; else { const n = +val; if (n > 0 && n <= 100) db.storeInc[s] = n; } });
+    });
+  },
+  addTile: () => form('Add product tile', [{ k: 'b', l: 'Brand code (e.g. W-H)', v: fb === 'ALL' ? '' : fb }, { k: 'n', l: 'Short name' }, { k: 'f', l: 'Full name (optional)' }, { k: 'p', l: 'Price (AED)', t: 'number' }],
+    v => { const b = (v.b.trim() || 'CUS').toUpperCase(), n = v.n.trim(); if (!n) return; db.cat.push({ id: uid(), b, n, f: v.f.trim() || ((BR[b] ? BR[b] + ' ' : '') + n), p: +v.p || 0 }); }),
+  dec: id => { const r = db.rows.find(x => x.id === id); if (r) { r.qty = r2(Math.max(0, r.qty - 1)); refresh(); } },
+  inc: id => { const r = db.rows.find(x => x.id === id); if (r) { r.qty = r2(r.qty + 1); refresh(); } },
+  del: id => {
+    const idx = db.rows.findIndex(x => x.id === id); if (idx < 0) return;
+    const removed = db.rows[idx];
+    db.rows.splice(idx, 1);
+    undoDel = { row: removed, idx };
+    refresh();
+    toast('Row deleted', { label: 'Undo', fn: () => { if (undoDel) { db.rows.splice(undoDel.idx, 0, undoDel.row); undoDel = null; refresh(); toast('Restored'); } } });
+  },
+  addItem: d => { db.rows.push({ id: uid(), date: d, item: '', qty: 1, price: 0, place: storeOf(d) }); refresh(); },
+  addDate: () => form('Add date', [{ k: 'd', l: 'Date', t: 'date', v: today() }], v => { if (v.d && !dates().includes(v.d)) db.extra.push(v.d); }),
+  paste: () => form('Paste TSV / CSV', [{ k: 't', l: 'Paste exported blocks or DATE | TIME | DESCRIPTION | QTY | PRICE rows', t: 'area', ph: 'STORE\tDubai Mall\tDATE\t25-11-2026' }], v => toast(importText(v.t || '') + ' rows imported')),
+  waDay: d => sendWA([d]), waAll: () => sendWA(dates()),
+  jpg: drawJpg,
+  tsv: async () => { const t = exportText('\t'); try { await navigator.clipboard.writeText(t); toast('TSV copied'); } catch (e) { dl('ledger.tsv', new Blob([t], { type: 'text/tab-separated-values' })); } },
+  csv: () => dl(`ledger-${today()}.csv`, new Blob(['\ufeff' + exportText(',')], { type: 'text/csv' })),
+  backup: () => dl(`incentive-ledger-backup-${today()}.json`, new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' })),
+  restore: () => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.onchange = () => { const f = inp.files[0]; if (!f) return; const rd = new FileReader();
+      rd.onload = () => { try { const d = JSON.parse(rd.result); if (!d.rows || !d.cat) throw new Error('bad'); if (!confirm('Replace ALL current data with backup?')) return; db = Object.assign(seed(), d); if (!db.storeInc) db.storeInc = {}; save(); render(); toast('Backup restored'); } catch (e) { toast('Invalid backup file'); } };
+      rd.readAsText(f); };
+    inp.click();
+  },
+  reset: () => { if (confirm('Erase ALL data on this device?')) { db = seed(); save(); render(); } },
+  install: async () => { if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; $('#banner').style.display = 'none'; } else if (isIOS()) $('#ios').showModal(); else toast('Use browser menu → Install app'); },
+  dismiss: () => { $('#banner').style.display = 'none'; },
+  clearFilter: () => { ledgerFilter = { q: '', from: '', to: '' }; render(); },
+  catalog: () => catalogManager(),
+  catAdd: () => { $('#dlg').close(); form('Add product', [{ k: 'b', l: 'Brand code', v: '' }, { k: 'n', l: 'Short name' }, { k: 'f', l: 'Full name (optional)' }, { k: 'p', l: 'Price (AED)', t: 'number' }],
+    v => { const b = (v.b.trim() || 'CUS').toUpperCase(), n = v.n.trim(); if (!n) return; db.cat.push({ id: uid(), b, n, f: v.f.trim() || ((BR[b] ? BR[b] + ' ' : '') + n), p: +v.p || 0 }); }); },
+  catEdit: id => { const c = db.cat.find(x => x.id === id); if (!c) return; $('#dlg').close(); form('Edit product', [{ k: 'b', l: 'Brand code', v: c.b }, { k: 'n', l: 'Short name', v: c.n }, { k: 'f', l: 'Full name', v: c.f }, { k: 'p', l: 'Price (AED)', t: 'number', v: c.p }],
+    v => Object.assign(c, { b: (v.b.trim() || 'CUS').toUpperCase(), n: v.n.trim(), f: v.f.trim() || v.n.trim(), p: +v.p || 0 })); },
+  catDel: id => { if (!confirm('Delete this product from catalog?')) return; db.cat = db.cat.filter(x => x.id !== id); save(); catalogManager(); }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (t && acts[t.dataset.act]) acts[t.dataset.act](t.dataset.id, t);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { qStr = e.target.value; $('#grid').innerHTML = gridHtml(); }
+  else if (e.target.id === 'lq') { ledgerFilter.q = e.target.value; clearTimeout(window._lf); window._lf = setTimeout(() => { if (view === 'ledger') render(); }, 250); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, f = t.dataset.f, id = t.id;
+  if (f === 'store') { const d = t.dataset.d, old = storeOf(d), nv = t.value.trim() || old; rowsOf(d).forEach(r => { if (r.place === old) r.place = nv; }); db.dayStore[d] = nv; }
+  else if (f) { const r = db.rows.find(x => x.id === t.dataset.id); if (r) r[f] = (f === 'qty' || f === 'price') ? Math.max(0, +t.value || 0) : t.value.trim(); }
+  else if (id === 'ci') db.inc = Math.min(100, Math.max(1, +t.value || 10));
+  else if (id === 'cd') { curDate = t.value || today(); }
+  else if (id === 'sent') db.sentUpTo = t.value;
+  else if (id === 'rec') db.received = Math.max(0, +t.value || 0);
+  else if (id === 'lfrom') { ledgerFilter.from = t.value; render(); }
+  else if (id === 'lto') { ledgerFilter.to = t.value; render(); }
+  else return;
+  save(); render();
+});
+$('#themeBtn').addEventListener('click', toggleTheme);
+
+/* ---------- PWA ---------- */
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#banner').style.display = 'flex'; });
+addEventListener('appinstalled', () => { $('#banner').style.display = 'none'; });
+const net = () => { $('#off').style.display = navigator.onLine ? 'none' : 'inline-block'; };
+addEventListener('online', net); addEventListener('offline', net); net();
+if (isIOS()) setTimeout(() => { $('#banner').style.display = 'flex'; }, 2500);
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+/* ---------- Init ---------- */
+applyTheme();
+view = 'dash';
+render();
+</script>
+</body>
+</html>
